@@ -1165,7 +1165,7 @@ client.on('interactionCreate', async interaction => {
           ]);
 
         const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(selectMenu);
-        await interaction.reply({ embeds: [embed], components: [row], ephemeral: true });
+        await interaction.update({ embeds: [embed], components: [row] });
       }
 
       else if (commandName === 'blackword') {
