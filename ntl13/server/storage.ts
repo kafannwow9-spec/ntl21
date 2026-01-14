@@ -55,6 +55,10 @@ export interface IStorage {
   removeFromBotBlacklist(userId: string): Promise<void>;
   isBotBlacklisted(userId: string): Promise<boolean>;
   getBotBlacklist(): Promise<BotBlacklist[]>;
+
+  // Boost
+  setBoostChannel(guildId: string, channelId: string): Promise<void>;
+  getBoostChannel(guildId: string): Promise<string | undefined>;
 }
 
 export class FileStorage implements IStorage {
@@ -68,6 +72,7 @@ export class FileStorage implements IStorage {
   private shortcuts: any[] = [];
   private protectionSettings: any[] = [];
   private botBlacklist: BotBlacklist[] = [];
+  private boostSettings: any[] = [];
   private nextIds: Record<string, number> = {
     warnings: 1,
     panels: 1,
@@ -76,7 +81,8 @@ export class FileStorage implements IStorage {
     blacklist: 1,
     shortcuts: 1,
     protectionSettings: 1,
-    botBlacklist: 1
+    botBlacklist: 1,
+    boostSettings: 1
   };
 
   constructor() {
@@ -88,7 +94,7 @@ export class FileStorage implements IStorage {
   }
 
   private loadData() {
-    const files = ["warnings.json", "panels.json", "tickets.json", "supportPoints.json", "athkarSettings.json", "blacklist.json", "shortcuts.json", "protectionSettings.json"];
+    const files = ["warnings.json", "panels.json", "tickets.json", "supportPoints.json", "athkarSettings.json", "blacklist.json", "shortcuts.json", "protectionSettings.json", "boostSettings.json"];
     files.forEach(file => {
       const filePath = path.join(this.dataDir, file);
       const key = file.replace(".json", "");
@@ -302,6 +308,17 @@ export class FileStorage implements IStorage {
 
   async getBotBlacklist(): Promise<BotBlacklist[]> {
     return this.botBlacklist;
+  }
+
+  async setBoostChannel(guildId: string, channelId: string): Promise<void> {
+    this.boostSettings = this.boostSettings.filter(s => s.guildId !== guildId);
+    this.boostSettings.push({ guildId, channelId });
+    this.saveData("boostSettings");
+  }
+
+  async getBoostChannel(guildId: string): Promise<string | undefined> {
+    const entry = this.boostSettings.find(s => s.guildId === guildId);
+    return entry?.channelId;
   }
 }
 

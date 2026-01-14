@@ -138,6 +138,16 @@ const commands = [
   new SlashCommandBuilder()
     .setName('send_panel')
     .setDescription('إرسال بانل تذكرة'),
+
+  new SlashCommandBuilder()
+    .setName('boost')
+    .setDescription('إعداد قناة رسائل البوستات')
+    .addChannelOption(option => 
+      option.setName('channel')
+        .setDescription('اختر قناة إرسال رسائل البوستات')
+        .addChannelTypes(ChannelType.GuildText)
+        .setRequired(true)
+    ),
 ];
 
 function parseDuration(duration: string): number {
@@ -390,6 +400,29 @@ export async function startBot() {
       await owner.send({ embeds: [embed] }).catch(() => {});
     } catch (err) {
       console.error('Bot protection error:', err);
+    }
+  });
+
+  client.on('guildMemberUpdate', async (oldMember, newMember) => {
+    if (oldMember.premiumSince === newMember.premiumSince) return;
+    if (!newMember.premiumSince) return; // Only care if they started boosting
+
+    const channelId = await storage.getBoostChannel(newMember.guild.id);
+    if (!channelId) return;
+
+    try {
+      const channel = await client.channels.fetch(channelId) as TextChannel;
+      if (!channel) return;
+
+      const embed = new EmbedBuilder()
+        .setTitle('شكراً لك على البوست💜')
+        .setDescription(`> **شكراً يا ${newMember} على البوست نحن نقدر دعمك لنا**\n\n> **__معلومات السيرفر__**\n- **عدد بوستات السيرفر (${newMember.guild.premiumSubscriptionCount || 0}) **\n- مستوى البوستات (${newMember.guild.premiumTier})`)
+        .setThumbnail(newMember.user.displayAvatarURL())
+        .setColor(0xBB86FC);
+
+      await channel.send({ content: `${newMember}`, embeds: [embed] });
+    } catch (err) {
+      console.error('Boost event error:', err);
     }
   });
   
@@ -1205,6 +1238,15 @@ client.on('interactionCreate', async interaction => {
         const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(selectMenu);
 
         await interaction.reply({ content: 'اختر البانلات لدمجها في رسالة واحدة:', components: [row], ephemeral: true });
+      }
+
+      else if (commandName === 'boost') {
+        if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
+          return interaction.reply({ content: 'عذراً، تحتاج لصلاحيات مسؤول لتنفيذ هذا الأمر. ❌', ephemeral: true });
+        }
+        const channel = interaction.options.getChannel('channel', true) as TextChannel;
+        await storage.setBoostChannel(interaction.guildId!, channel.id);
+        await interaction.reply({ content: `✅ تم تحديد ${channel} كقناة لرسائل البوستات.`, ephemeral: true });
       }
     }
 
