@@ -1127,7 +1127,7 @@ client.on('interactionCreate', async interaction => {
             `> **حماية السب** ${settings.words ? yesEmoji : noEmoji}\n` +
             `> **حماية الروابط** ${settings.links ? yesEmoji : noEmoji}\n` +
             `> **حماية السبام** ${settings.spam ? yesEmoji : noEmoji}\n` +
-            `> **حماية البوتات** ${settings.bots ? botsStatusEmoji : noEmoji}`
+            `> **حماية البوتات** ${settings.bots ? yesEmoji : noEmoji}`
           )
           .setThumbnail(interaction.guild!.iconURL())
           .setColor(0x2B2D31);
