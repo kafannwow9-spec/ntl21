@@ -829,13 +829,15 @@ client.on('interactionCreate', async interaction => {
 
         const noEmoji = '<:no:1460653630435754058>';
         const yesEmoji = '<:Yes:1460653760614367334>';
+        const botsEmoji = '<:Bots:1461028913592668304>';
 
         const embed = new EmbedBuilder()
           .setAuthor({ name: interaction.guild!.name, iconURL: interaction.guild!.iconURL() || undefined })
           .setDescription(
             `> **حماية السب** ${settings.words ? yesEmoji : noEmoji}\n` +
             `> **حماية الروابط** ${settings.links ? yesEmoji : noEmoji}\n` +
-            `> **حماية السبام** ${settings.spam ? yesEmoji : noEmoji}`
+            `> **حماية السبام** ${settings.spam ? yesEmoji : noEmoji}\n` +
+            `> **حماية البوتات** ${settings.bots ? yesEmoji : noEmoji}`
           )
           .setThumbnail(interaction.guild!.iconURL())
           .setColor(0x2B2D31);
@@ -858,6 +860,11 @@ client.on('interactionCreate', async interaction => {
               label: 'حماية سبام',
               value: 'spam',
               emoji: '<:Spam:1460652542794141941>'
+            },
+            {
+              label: 'حماية البوتات',
+              value: 'bots',
+              emoji: botsEmoji
             },
             {
               label: 'Reset Menu',
