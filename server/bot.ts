@@ -1119,7 +1119,7 @@ client.on('interactionCreate', async interaction => {
         
         const noEmoji = '<:no:1460653630435754058>';
         const yesEmoji = '<:Yes:1460653760614367334>';
-        const botsStatusEmoji = '<:Bots:1461028913592668304>';
+        const botsEmoji = '<:Bots:1461028913592668304>';
 
         const embed = new EmbedBuilder()
           .setAuthor({ name: interaction.guild!.name, iconURL: interaction.guild!.iconURL() || undefined })
@@ -1154,7 +1154,7 @@ client.on('interactionCreate', async interaction => {
             {
               label: 'حماية البوتات',
               value: 'bots',
-              emoji: botsStatusEmoji
+              emoji: botsEmoji
             },
             {
               label: 'Reset Menu',
