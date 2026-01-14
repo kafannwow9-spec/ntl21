@@ -119,7 +119,8 @@ const commands = [
     .addChannelOption(option => option.setName('category').setDescription('كاتاجوري فتح الرومات').addChannelTypes(ChannelType.GuildCategory).setRequired(true))
     .addStringOption(option => option.setName('emoji_button').setDescription('ايموجي الزر').setRequired(false))
     .addAttachmentOption(option => option.setName('image').setDescription('صورة البانل الرئيسية').setRequired(false))
-    .addAttachmentOption(option => option.setName('ticket_image').setDescription('صورة ترحيب التكت').setRequired(false)),
+    .addAttachmentOption(option => option.setName('ticket_image').setDescription('صورة ترحيب التكت').setRequired(false))
+    .addBooleanOption(option => option.setName('require_reason').setDescription('هل تريد فتح التكت يكون مع سبب؟').setRequired(false)),
 
   new SlashCommandBuilder()
     .setName('athkar')
@@ -1093,6 +1094,7 @@ client.on('interactionCreate', async interaction => {
         const category = interaction.options.getChannel('category');
         const imageAttachment = interaction.options.getAttachment('image');
         const ticketImageAttachment = interaction.options.getAttachment('ticket_image');
+        const requireReason = interaction.options.getBoolean('require_reason') || false;
 
         await storage.createPanel({
           name: name!,
@@ -1104,7 +1106,8 @@ client.on('interactionCreate', async interaction => {
           supportRoles: [supportRole!.id],
           categoryId: category!.id,
           imageUrl: imageAttachment?.url || null,
-          ticketWelcomeImageUrl: ticketImageAttachment?.url || null
+          ticketWelcomeImageUrl: ticketImageAttachment?.url || null,
+          requireReason
         });
 
         await interaction.reply({ content: 'تم إنشاء وحفظ البانل بنجاح! 😋', ephemeral: true });
@@ -1678,20 +1681,39 @@ client.on('interactionCreate', async interaction => {
             embed.setImage(panel.imageUrl);
           }
 
-          const ticketButtons = getTicketManagementRow();
-
           const supportRolesMentions = panel.supportRoles ? panel.supportRoles.filter(id => id.trim()).map(id => `<@&${id.trim()}>`).join(' ') : '@الدعم-الفني';
           
           await channel.send({ 
             content: `<@${interaction.user.id}> | ${supportRolesMentions}`,
-            embeds: [embed],
-            components: [ticketButtons]
+            embeds: [embed]
           });
 
-          await interaction.editReply({ content: `تم فتح التذكرة بنجاح في قناة <#${channel.id}>` });
+          // If there's a reason, send it in a separate embed with the management row
+          if (reason) {
+            const reasonEmbed = new EmbedBuilder()
+              .setTitle('سبب فتح التذكرة')
+              .setDescription(`\`\`\`\n${reason}\n\`\`\``)
+              .setColor(0x2B2D31);
+            
+            const ticketButtons = getTicketManagementRow();
+            await channel.send({ embeds: [reasonEmbed], components: [ticketButtons] });
+          } else {
+            const ticketButtons = getTicketManagementRow();
+            await channel.send({ components: [ticketButtons] });
+          }
+
+          if (interaction.deferred || interaction.replied) {
+            await interaction.editReply({ content: `تم فتح التذكرة بنجاح في قناة <#${channel.id}>` });
+          } else {
+            await interaction.reply({ content: `تم فتح التذكرة بنجاح في قناة <#${channel.id}>`, ephemeral: true });
+          }
         } catch (err) {
           console.error('Ticket creation error:', err);
-          await interaction.editReply({ content: 'حدث خطأ أثناء فتح التذكرة.' });
+          if (interaction.deferred || interaction.replied) {
+            await interaction.editReply({ content: 'حدث خطأ أثناء فتح التذكرة.' });
+          } else {
+            await interaction.reply({ content: 'حدث خطأ أثناء فتح التذكرة.', ephemeral: true });
+          }
         }
       }
       else if (interaction.customId === TICKET_MANAGEMENT_SELECT_ID) {

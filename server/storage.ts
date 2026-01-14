@@ -149,7 +149,8 @@ export class FileStorage implements IStorage {
       supportRoles: panel.supportRoles || null,
       categoryId: panel.categoryId || null,
       imageUrl: panel.imageUrl || null,
-      ticketWelcomeImageUrl: panel.ticketWelcomeImageUrl || null
+      ticketWelcomeImageUrl: panel.ticketWelcomeImageUrl || null,
+      requireReason: panel.requireReason || false
     };
     this.panels.push(newPanel);
     this.saveData("panels");

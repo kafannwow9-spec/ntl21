@@ -24,6 +24,7 @@ export const panels = pgTable("panels", {
   categoryId: text("category_id"),
   imageUrl: text("image_url"),
   ticketWelcomeImageUrl: text("ticket_welcome_image_url"),
+  requireReason: boolean("require_reason").default(false),
 });
 
 // Tickets table for management
