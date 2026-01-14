@@ -1119,7 +1119,7 @@ client.on('interactionCreate', async interaction => {
         
         const noEmoji = '<:no:1460653630435754058>';
         const yesEmoji = '<:Yes:1460653760614367334>';
-        const botsEmoji = '<:bot:1460652542794141941>';
+        const botsEmoji = '<:Bots:1461028913592668304>';
 
         const embed = new EmbedBuilder()
           .setAuthor({ name: interaction.guild!.name, iconURL: interaction.guild!.iconURL() || undefined })
@@ -1154,7 +1154,7 @@ client.on('interactionCreate', async interaction => {
             {
               label: 'حماية البوتات',
               value: 'bots',
-              emoji: botsEmoji
+              emoji: '<:Bots:1461028913592668304>'
             },
             {
               label: 'Reset Menu',
@@ -1403,7 +1403,7 @@ client.on('interactionCreate', async interaction => {
         const blacklistWords = await storage.getBlacklist(interaction.guildId!);
         const noEmoji = '<:no:1460653630435754058>';
         const yesEmoji = '<:Yes:1460653760614367334>';
-        const botsEmoji = '<:bot:1460652542794141941>';
+        const botsEmoji = '<:Bots:1461028913592668304>';
 
         const embed = new EmbedBuilder()
           .setAuthor({ name: interaction.guild!.name, iconURL: interaction.guild!.iconURL() || undefined })
@@ -1430,7 +1430,7 @@ client.on('interactionCreate', async interaction => {
             { label: 'حماية سب', value: 'words', emoji: '<:shitword:1460652547428716635>' },
             { label: 'حماية روابط', value: 'links', emoji: '<:links:1460652545142820864>' },
             { label: 'حماية سبام', value: 'spam', emoji: '<:Spam:1460652542794141941>' },
-            { label: 'حماية البوتات', value: 'bots', emoji: botsEmoji },
+            { label: 'حماية البوتات', value: 'bots', emoji: '<:Bots:1461028913592668304>' },
             { label: 'Reset Menu', description: 'إعادة تعيين القائمة', value: 'reset_menu', emoji: '<:loding:1450903710342447228>' }
           ]);
 
