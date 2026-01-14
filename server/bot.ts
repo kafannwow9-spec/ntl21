@@ -366,14 +366,14 @@ export async function startBot() {
     const settings = await storage.getProtectionSettings(member.guild.id);
     if (!settings.bots) return;
 
-    // Only owner can add bots
-    if (member.guild.ownerId === member.id) return; // Should not happen for a bot but just in case
-
     try {
       // Find who invited the bot (requires Audit Log permission)
+      // Small delay to ensure audit log is populated
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
       const fetchedLogs = await member.guild.fetchAuditLogs({
         limit: 1,
-        type: InteractionType.ApplicationCommand ? 28 : 28, // BOT_ADD is 28
+        type: 28, // BOT_ADD is 28
       });
       const botLog = fetchedLogs.entries.first();
       const inviter = botLog?.executor;
@@ -383,7 +383,7 @@ export async function startBot() {
         return;
       }
 
-      await member.kick('Bot protection enabled: Only owner can invite bots.');
+      await member.kick('Bot protection enabled: Only owner can invite bots.').catch(err => console.error('Failed to kick bot:', err));
 
       // Notify owner
       const owner = await member.guild.fetchOwner();
@@ -864,7 +864,7 @@ client.on('interactionCreate', async interaction => {
             {
               label: 'حماية البوتات',
               value: 'bots',
-              emoji: botsEmoji
+              emoji: '<:Bots:1461028913592668304>'
             },
             {
               label: 'Reset Menu',
@@ -1275,7 +1275,61 @@ client.on('interactionCreate', async interaction => {
             return;
           }
           const current = await storage.getProtectionSettings(interaction.guildId!);
-          await storage.setProtectionSetting(interaction.guildId!, 'bots', !current.bots);
+          const newValue = !current.bots;
+          await storage.setProtectionSetting(interaction.guildId!, 'bots', newValue);
+
+          // Re-fetch settings to get updated state for embed
+          const updatedSettings = await storage.getProtectionSettings(interaction.guildId!);
+          const noEmoji = '<:no:1460653630435754058>';
+          const yesEmoji = '<:Yes:1460653760614367334>';
+          const botsEmoji = '<:Bots:1461028913592668304>';
+
+          const embed = new EmbedBuilder()
+            .setAuthor({ name: interaction.guild!.name, iconURL: interaction.guild!.iconURL() || undefined })
+            .setDescription(
+              `> **حماية السب** ${updatedSettings.words ? yesEmoji : noEmoji}\n` +
+              `> **حماية الروابط** ${updatedSettings.links ? yesEmoji : noEmoji}\n` +
+              `> **حماية السبام** ${updatedSettings.spam ? yesEmoji : noEmoji}\n` +
+              `> **حماية البوتات** ${updatedSettings.bots ? yesEmoji : noEmoji}`
+            )
+            .setThumbnail(interaction.guild!.iconURL())
+            .setColor(0x2B2D31);
+
+          const selectMenu = new StringSelectMenuBuilder()
+            .setCustomId('protection_select')
+            .setPlaceholder('اختر الحماية لتفعيلها/إيقافها')
+            .addOptions([
+              {
+                label: 'حماية سب',
+                value: 'words',
+                emoji: '<:shitword:1460652547428716635>'
+              },
+              {
+                label: 'حماية روابط',
+                value: 'links',
+                emoji: '<:links:1460652545142820864>'
+              },
+              {
+                label: 'حماية سبام',
+                value: 'spam',
+                emoji: '<:Spam:1460652542794141941>'
+              },
+              {
+                label: 'حماية البوتات',
+                value: 'bots',
+                emoji: botsEmoji
+              },
+              {
+                label: 'Reset Menu',
+                description: 'إعادة تعيين القائمة',
+                value: 'reset_menu',
+                emoji: '<:loding:1450903710342447228>'
+              }
+            ]);
+
+          const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(selectMenu);
+          await interaction.update({ embeds: [embed], components: [row] });
+          return;
         } else if (type === 'words') {
           // New menu for words protection
           const embed = new EmbedBuilder()
