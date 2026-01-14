@@ -2,7 +2,7 @@
 
 ## Overview
 
-ModPanel is a Discord bot management dashboard that provides a web interface for monitoring and managing moderation activities. The application combines a Discord.js bot with a React-based admin panel.
+ModPanel is a Discord bot management dashboard that provides a web interface for monitoring and managing moderation activities. The application combines a Discord.js bot with a React-based admin panel, allowing server administrators to view warnings, track ticket systems, manage blacklists, and monitor bot status in real-time.
 
 The bot handles moderation commands (timeout, warnings), ticket panel systems, athkar (Islamic reminders) scheduling, and server protection features (spam/link/word filtering).
 
@@ -50,34 +50,37 @@ Preferred communication style: Simple, everyday language.
 ├── shared/          # Shared types and schemas
 │   ├── schema.ts    # Drizzle table definitions
 │   └── routes.ts    # API route contracts with Zod
-├── data/            # JSON file storage (current persistence)
+└── data/            # JSON file storage (temporary)
 ```
 
 ### Key Design Decisions
 
-1. **Monorepo Structure**: Client, server, and shared code in one repository with path aliases (`@/`, `@shared/`) for clean imports.
+1. **Shared Schema Pattern**: Database schema defined once in `shared/schema.ts`, used by both server and client via path aliases (`@shared/*`)
 
-2. **Type-Safe API**: Routes defined in `shared/routes.ts` with Zod schemas for request/response validation, shared between client and server.
+2. **File-based Storage with DB Ready**: Currently uses JSON files for persistence but has full PostgreSQL schema ready for migration when DATABASE_URL is configured
 
-3. **Hybrid Storage**: Currently uses JSON file storage for simplicity, but Drizzle schema is ready for PostgreSQL migration when needed.
+3. **Discord Bot Integration**: Bot starts automatically with server if DISCORD_TOKEN environment variable is present
 
-4. **Discord Bot Integration**: Bot runs in the same process as the Express server, started during route registration if `DISCORD_TOKEN` is available.
+4. **Type-safe API Routes**: Routes defined in `shared/routes.ts` with Zod schemas for request/response validation
 
 ## External Dependencies
 
 ### Required Environment Variables
 - `DATABASE_URL` - PostgreSQL connection string (required for Drizzle)
-- `DISCORD_TOKEN` - Discord bot token for authentication
+- `DISCORD_TOKEN` - Discord bot token (required for bot functionality)
+- `DISCORD_CLIENT_ID` - Discord application client ID (for slash command registration)
 
 ### Third-Party Services
-- **Discord API**: Primary integration for bot functionality via discord.js v14
-- **PostgreSQL**: Database backend (configured but JSON files currently used)
+- **Discord API**: Bot functionality via discord.js
+- **PostgreSQL**: Primary database (Drizzle ORM)
+- **Canvas**: Image generation for welcome cards and Hijri date displays
 
 ### Key NPM Packages
 - `discord.js` - Discord bot framework
 - `drizzle-orm` / `drizzle-kit` - Database ORM and migrations
 - `express` - HTTP server
-- `@tanstack/react-query` - Client-side data fetching
+- `@tanstack/react-query` - Data fetching and caching
 - `framer-motion` - Animations
-- `canvas` - Image generation for bot features
-- `moment-hijri` - Hijri calendar support for athkar
+- `date-fns` - Date formatting
+- `moment-hijri` - Islamic calendar support
+- `canvas` - Server-side image generation

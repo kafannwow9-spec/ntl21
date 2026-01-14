@@ -21,7 +21,7 @@ outputType = "console"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd ntl13 && npm run dev"
+args = "npm run dev"
 
 [agent]
 expertMode = true
